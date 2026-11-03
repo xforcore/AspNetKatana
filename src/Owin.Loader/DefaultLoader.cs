@@ -482,17 +482,9 @@ namespace Owin.Loader
             {
                 AppDomainSetup info = AppDomain.CurrentDomain.SetupInformation;
 
-                IEnumerable<string> searchPaths = new string[0];
-                if (info.PrivateBinPathProbe == null || string.IsNullOrWhiteSpace(info.PrivateBinPath))
-                {
-                    // Check the current directory
-                    searchPaths = searchPaths.Concat(new string[] { string.Empty });
-                }
-                if (!string.IsNullOrWhiteSpace(info.PrivateBinPath))
-                {
-                    // PrivateBinPath may be a semicolon separated list of subdirectories.
-                    searchPaths = searchPaths.Concat(info.PrivateBinPath.Split(';'));
-                }
+                // webForCore: .NET has no private bin path (AppDomainSetup.PrivateBinPath); an app's assemblies
+                // are in its ApplicationBase, the directory .NET Framework checks when no private bin path is set.
+                IEnumerable<string> searchPaths = new string[] { string.Empty };
 
                 foreach (var searchPath in searchPaths)
                 {
