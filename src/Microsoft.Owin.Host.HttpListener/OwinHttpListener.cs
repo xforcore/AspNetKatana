@@ -26,7 +26,11 @@ namespace Microsoft.Owin.Host.HttpListener
         private const int DefaultMaxRequests = Int32.MaxValue;
         private const long DefaultRequestQueueLength = 1000;  // Http.sys default.
         private static readonly int DefaultMaxAccepts = 5 * Environment.ProcessorCount;
-        private static readonly bool IsMono = Type.GetType("Mono.Runtime") != null;
+        // webForCore: .NET's HttpListener has none of .NET Framework's private fields (m_CookedUrlPath, ...). Outside
+        // Windows it is the managed implementation that came from Mono, so take Katana's Mono paths (path and query
+        // from Request.Url, no http.sys queue length). Without this the field read fails and the request never ends.
+        private static readonly bool IsMono = Type.GetType("Mono.Runtime") != null
+            || typeof(HttpListenerRequest).GetField("m_CookedUrlPath", BindingFlags.NonPublic | BindingFlags.Instance) == null;
         private static readonly FieldInfo CookedPathField = typeof(HttpListenerRequest).GetField("m_CookedUrlPath", BindingFlags.NonPublic | BindingFlags.Instance);
         private static readonly FieldInfo CookedQueryField = typeof(HttpListenerRequest).GetField("m_CookedUrlQuery", BindingFlags.NonPublic | BindingFlags.Instance);
 
