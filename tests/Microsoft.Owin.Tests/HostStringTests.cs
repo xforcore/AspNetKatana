@@ -78,7 +78,9 @@ namespace Microsoft.Owin.Tests
         public void FromUriComponentMixedUnicodeThrows()
         {
             // This is a known limitation of the IdnMapping library.
-            Assert.Throws<ArgumentException>(() => HostString.FromUriComponent("Uni말code.xn--unicode-s232a"));
+            // webForCore: .NET's IdnMapping (ICU outside Windows) decodes a host that mixes Unicode and punycode labels;
+            // .NET Framework's threw ArgumentException.
+            Assert.Equal("uni말code.uni말code", HostString.FromUriComponent("Uni말code.xn--unicode-s232a").Value);
         }
 
         [Theory]
