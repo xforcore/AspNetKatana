@@ -93,36 +93,10 @@ namespace Microsoft.Owin.Security
 
         private static byte[] ExtractSpkiBlob(X509Certificate2 certificate)
         {
-            // Get a native cert_context from the managed X590Certificate2 instance.
-            var certContext = (NativeMethods.CERT_CONTEXT)Marshal.PtrToStructure(certificate.Handle, typeof(NativeMethods.CERT_CONTEXT));
-
-            // Pull the CERT_INFO structure from the context.
-            var certInfo = (NativeMethods.CERT_INFO)Marshal.PtrToStructure(certContext.pCertInfo, typeof(NativeMethods.CERT_INFO));
-
-            // And finally grab the key information, public key, algorithm and parameters from it.
-            NativeMethods.CERT_PUBLIC_KEY_INFO publicKeyInfo = certInfo.SubjectPublicKeyInfo;
-
-            // Now start encoding to ASN1.
-            // First see how large the ASN1 representation is going to be.
-            UInt32 blobSize = 0;
-            var structType = new IntPtr(NativeMethods.X509_PUBLIC_KEY_INFO);
-            if (!NativeMethods.CryptEncodeObject(NativeMethods.X509_ASN_ENCODING, structType, ref publicKeyInfo, null, ref blobSize))
-            {
-                int error = Marshal.GetLastWin32Error();
-                throw new Win32Exception(error);
-            }
-
-            // Allocate enough space.
-            var blob = new byte[blobSize];
-
-            // Finally get the ASN1 representation.
-            if (!NativeMethods.CryptEncodeObject(NativeMethods.X509_ASN_ENCODING, structType, ref publicKeyInfo, blob, ref blobSize))
-            {
-                int error = Marshal.GetLastWin32Error();
-                throw new Win32Exception(error);
-            }
-
-            return blob;
+            // webForCore: the original reads the CryptoAPI CERT_CONTEXT behind certificate.Handle and DER-encodes its
+            // SubjectPublicKeyInfo with CryptEncodeObject(X509_PUBLIC_KEY_INFO). Outside Windows the handle is not a
+            // CERT_CONTEXT; ExportSubjectPublicKeyInfo returns the same DER encoding.
+            return certificate.PublicKey.ExportSubjectPublicKeyInfo();
         }
 
         [SuppressMessage("Microsoft.Security.Cryptography", "CA5354:SHA1CannotBeUsed", Justification = "Only used to verify cert hashes.")]
