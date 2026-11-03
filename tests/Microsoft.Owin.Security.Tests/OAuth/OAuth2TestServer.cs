@@ -118,6 +118,8 @@ namespace Microsoft.Owin.Security.Tests.OAuth
             Configure(app =>
             {
                 app.Properties["host.AppName"] = "Microsoft.Owin.Security.Tests";
+                // webForCore: TestServer has no data protection and DPAPI is Windows only (TestDataProtectionProvider.cs).
+                Microsoft.Owin.Security.DataProtection.AppBuilderExtensions.SetDataProtectionProvider(app, new TestDataProtectionProvider());
                 app.UseOAuthBearerAuthentication(BearerOptions);
                 app.UseOAuthAuthorizationServer(Options);
                 app.Use(async (ctx, next) =>
