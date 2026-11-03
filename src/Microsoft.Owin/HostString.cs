@@ -72,7 +72,9 @@ namespace Microsoft.Owin
                 // Has a port
                 string port = _value.Substring(index);
                 IdnMapping mapping = new IdnMapping();
-                return mapping.GetAscii(_value, 0, index) + port;
+                // webForCore: on .NET, GetAscii(s, index, count) lowercases an ASCII host and GetAscii(s) does not; on
+                // .NET Framework both kept its case. Map the host part as a string of its own, as the no-port case does.
+                return mapping.GetAscii(_value.Substring(0, index)) + port;
             }
             else
             {
