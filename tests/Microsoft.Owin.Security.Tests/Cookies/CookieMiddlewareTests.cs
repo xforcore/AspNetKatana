@@ -556,6 +556,8 @@ namespace Microsoft.Owin.Security.Tests
             return TestServer.Create(app =>
             {
                 app.Properties["host.AppName"] = "Microsoft.Owin.Security.Tests";
+                // webForCore: TestServer has no data protection and DPAPI is Windows only (TestDataProtectionProvider.cs).
+                Microsoft.Owin.Security.DataProtection.AppBuilderExtensions.SetDataProtectionProvider(app, new TestDataProtectionProvider());
                 app.UseCookieAuthentication(options);
                 app.Use(async (context, next) =>
                 {
