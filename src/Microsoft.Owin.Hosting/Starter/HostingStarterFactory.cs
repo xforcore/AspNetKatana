@@ -38,7 +38,9 @@ namespace Microsoft.Owin.Hosting.Starter
             }
             if (name == "Domain")
             {
-                return _hostingStarterActivator.Activate(typeof(DomainHostingStarter));
+                // webForCore: the Domain starter runs the app in a new AppDomain, which .NET does not support
+                // (AppDomain.CreateDomain throws PlatformNotSupportedException).
+                throw new PlatformNotSupportedException("The Domain hosting starter needs AppDomains, which .NET does not support.");
             }
 
             // TODO: Is the attribute necessary? Can we load this using just a naming convention like we do for App and ServerFactory?
