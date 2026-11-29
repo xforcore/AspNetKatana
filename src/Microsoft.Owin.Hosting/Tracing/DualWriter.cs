@@ -54,7 +54,8 @@ namespace Microsoft.Owin.Hosting.Tracing
             }
             else
             {
-                if (!IsMono)
+                // webForCore: OutputDebugString is kernel32's; off Windows, Debug.Write, as on Mono.
+                if (!IsMono && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 {
                     OutputDebugString(message ?? String.Empty);
                 }

@@ -51,7 +51,10 @@ namespace Microsoft.Owin.Host.SystemWeb.CallEnvironment
             {
                 Debugger.Log(0, null, value);
             }
-            else
+            // webForCore: OutputDebugString is kernel32's, so off Windows it threw DllNotFoundException as soon as a
+            // TraceSource wrote to this writer (SignalR's traces, once Web.config's <system.diagnostics> enabled them).
+            // There is no debug output stream there; an attached debugger gets Debugger.Log above.
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 OutputDebugString(value ?? string.Empty);
             }
